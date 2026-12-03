@@ -1,0 +1,36 @@
+services:
+  gateway:
+    image: nginx:1.28.0-alpine
+    container_name: gateway
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./proxy/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - web_net
+      - admin_net
+    depends_on:
+      - web-a
+      - web-b
+
+  # Doublures TEMPORAIRES, à remplacer par le portail de NTANDZI
+  web-a:
+    image: nginx:1.28.0-alpine
+    container_name: web-a
+    networks:
+      web_net:
+        ipv4_address: 172.28.10.11
+
+  web-b:
+    image: nginx:1.28.0-alpine
+    container_name: web-b
+    networks:
+      web_net:
+        ipv4_address: 172.28.10.12
+
+networks:
+  web_net:
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+  admin_net:
