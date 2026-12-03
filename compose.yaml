@@ -13,20 +13,28 @@ services:
       - web-a
       - web-b
 
-  # Doublures TEMPORAIRES, à remplacer par le portail de NTANDZI
+  # ---------- NTANDZI ----------
   web-a:
-    image: nginx:1.28.0-alpine
+    build: ./portail
+    image: portail-campus:1.0
     container_name: web-a
+    hostname: web-a
     networks:
       web_net:
         ipv4_address: 172.28.10.11
+    restart: unless-stopped
 
   web-b:
-    image: nginx:1.28.0-alpine
+    image: portail-campus:1.0
+    pull_policy: never
     container_name: web-b
+    hostname: web-b
     networks:
       web_net:
         ipv4_address: 172.28.10.12
+    depends_on:
+      - web-a
+    restart: unless-stopped
 
 networks:
   web_net:

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+ <meta charset="utf-8">
+ <title>Portail du campus - Groupe 07</title>
+ <style>
+  body {
+    font-family: sans-serif; 
+    max-width: 640px;
+    margin: 3rem auto;
+    background: #f4f6f8;
+  }
+  .carte {
+    background: #fff; 
+    border: 1px solid #d9dee3;
+    border-radius: 10px; 
+    padding: 1.5rem 2rem;
+  }
+  h1 {color: #12467a;}
+ </style>
+</head>
+<body>
+  <div class="carte">
+   <h1>Portail du campus</h1>
+   <p><strong>Groupe 07</strong> - INGE4 SRT</p> 
+   <!--SSI: Nginx remplace la balise par web-a ou web-b -->
+   <p>Page servie par: <b><!--# echo var="hostname" --></b></p>
+  </div>
+</body>
+</html>
