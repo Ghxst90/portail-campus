@@ -12,6 +12,7 @@ services:
     depends_on:
       - web-a
       - web-b
+      - adminer
 
   # ---------- NTANDZI ----------
   web-a:
@@ -36,9 +37,49 @@ services:
       - web-a
     restart: unless-stopped
 
+  # ---------- NOUMBO ----------
+  adminer:
+    image: adminer:4.8.1
+    container_name: adminer
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
+    networks:
+      - admin_net
+      - data_net
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:11.4.4
+    container_name: db
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - data_net
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
 networks:
   web_net:
     ipam:
       config:
         - subnet: 172.28.10.0/24
   admin_net:
+  data_net:
+    internal: true
+
+volumes:
+  db_data:
