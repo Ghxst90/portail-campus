@@ -303,3 +303,35 @@ affichait `Failed to listen on :::8080`. L'image Adminer écoute par défaut en 
 | `docker compose build web-a && docker compose up -d` | reconstruire l'image après modification du portail |
 | `docker compose down` | arrêter et supprimer conteneurs et réseaux (le volume reste) |
 | `docker compose down -v` | idem et suppression du volume `db_data` |
+
+## Tests et résultats
+
+### A. Démarrage
+Les 5 conteneurs sont `Up` et `db` est `healthy`. Le portail et Adminer répondent `200 OK`, et `/sante` renvoie `OK`. web-a et web-b ont le même IMAGE ID : une seule image est construite et partagée.
+![test-a](captures/test-a.png)
+
+### B. Répartition de charge
+Sur 10 requêtes, la gateway alterne entre web-a et web-b (5 chacun). Ses logs montrent l'alternance des upstreams 172.28.10.11 et 172.28.10.12.
+![test-b](captures/test-b.png)
+
+### C. Isolation des réseaux
+`web_net` : gateway, web-a, web-b. `admin_net` : gateway, adminer. `data_net` : adminer, db. Seul Adminer peut joindre la base.
+![test-c](captures/test-c.png)
+
+### D. Panne d'un serveur web
+Avec web-a arrêté, toutes les requêtes répondent `200`, servies par web-b. Une fois redémarré, web-a revient dans l'alternance.
+![test-d](captures/test-d.png)
+
+### E. Panne de la base
+Avec `db` arrêtée, le portail répond toujours `200 OK` : le site public ne dépend pas de la base.
+![test-e](captures/test-e.png)
+
+### F. Persistance des données
+La ligne écrite dans la table `test_f` est toujours là après `docker compose down` puis `up` : les données sont stockées dans un volume nommé.
+![test-f](captures/test-f.png)
+
+### Vérification depuis le navigateur de l'hôte
+Via le tunnel SSH, le portail « Groupe 07 » s'affiche sur `http://localhost:8080`. Adminer est accessible sur `http://db.localhost:8080`, et la connexion à la base `campus` fonctionne.
+![portail](captures/portail.png)
+![adminer](captures/adminer.png)
+![adminer-connecte](captures/adminer-connecte.png)
